@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
+              http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="rpt_productos"
+              pageWidth="842" pageHeight="595"
+              orientation="Landscape"
+              columnWidth="782" leftMargin="30" rightMargin="30"
+              topMargin="20" bottomMargin="20"
+              language="java">
+
+    <parameter name="titulo_reporte" class="java.lang.String"/>
+
+    <field name="idProducto"      class="java.lang.Integer"/>
+    <field name="nombreProducto"  class="java.lang.String"/>
+    <field name="categoriaNombre" class="java.lang.String"/>
+    <field name="laboratorio"     class="java.lang.String"/>
+    <field name="unidadMedida"    class="java.lang.String"/>
+    <field name="precioUnitario"  class="java.math.BigDecimal"/>
+    <field name="stock"           class="java.lang.Integer"/>
+
+    <title>
+        <band height="60">
+            <rectangle>
+                <reportElement x="0" y="0" width="782" height="55" backcolor="#1b6b3a" forecolor="#1b6b3a"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <textField>
+                <reportElement x="10" y="8" width="760" height="26" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="14" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{titulo_reporte}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="10" y="35" width="760" height="16" forecolor="#CCFFCC"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["IES Cibertec - Lenguaje de Programacion II  |  Generado: " + new java.util.Date()]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="22">
+            <rectangle>
+                <reportElement x="0" y="0" width="782" height="22" backcolor="#28a745"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="2" y="4" width="40" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[ID]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="42" y="4" width="195" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[PRODUCTO]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="237" y="4" width="130" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[CATEGORIA]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="367" y="4" width="135" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[LABORATORIO]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="502" y="4" width="80" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[UNIDAD]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="582" y="4" width="100" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[PRECIO (S/.)]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="682" y="4" width="100" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[STOCK]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField>
+                <reportElement x="2" y="2" width="40" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{idProducto}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="42" y="2" width="195" height="16"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{nombreProducto} != null ? $F{nombreProducto} : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="237" y="2" width="130" height="16"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{categoriaNombre} != null ? $F{categoriaNombre} : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="367" y="2" width="135" height="16"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{laboratorio} != null ? $F{laboratorio} : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="502" y="2" width="80" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{unidadMedida} != null ? $F{unidadMedida} : ""]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00">
+                <reportElement x="582" y="2" width="100" height="16"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{precioUnitario}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="682" y="2" width="100" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{stock}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <summary>
+        <band height="20">
+            <staticText>
+                <reportElement x="0" y="4" width="782" height="12" forecolor="#666666"/>
+                <textElement textAlignment="Center"><font size="7"/></textElement>
+                <text><![CDATA[Farmacia SaludPlus S.A.C. - Sistema de Gestion de Ventas]]></text>
+            </staticText>
+        </band>
+    </summary>
+
+</jasperReport>

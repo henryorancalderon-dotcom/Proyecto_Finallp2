@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
+              http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="rpt_ventas"
+              pageWidth="842" pageHeight="595"
+              orientation="Landscape"
+              columnWidth="782" leftMargin="30" rightMargin="30"
+              topMargin="20" bottomMargin="20"
+              language="java">
+
+    <parameter name="titulo_reporte" class="java.lang.String"/>
+
+    <field name="nroVenta"        class="java.lang.Integer"/>
+    <field name="clienteNombre"   class="java.lang.String"/>
+    <field name="clienteDni"      class="java.lang.String"/>
+    <field name="fechaVenta"      class="java.time.LocalDate"/>
+    <field name="tipoComprobante" class="java.lang.String"/>
+    <field name="total"           class="java.math.BigDecimal"/>
+    <field name="estado"          class="java.lang.String"/>
+
+    <variable name="totalGeneral" class="java.math.BigDecimal" calculation="Sum">
+        <variableExpression><![CDATA[$F{total}]]></variableExpression>
+        <initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+    </variable>
+
+    <title>
+        <band height="60">
+            <rectangle>
+                <reportElement x="0" y="0" width="782" height="55" backcolor="#1b6b3a" forecolor="#1b6b3a"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <textField>
+                <reportElement x="10" y="8" width="760" height="26" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="14" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{titulo_reporte}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="10" y="35" width="760" height="16" forecolor="#CCFFCC"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA["IES Cibertec - Lenguaje de Programacion II  |  Generado: " + new java.util.Date()]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="22">
+            <rectangle>
+                <reportElement x="0" y="0" width="782" height="22" backcolor="#28a745"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="2" y="4" width="55" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[N VENTA]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="57" y="4" width="220" height="14" forecolor="#FFFFFF"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[CLIENTE]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="277" y="4" width="75" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[DNI]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="352" y="4" width="100" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[FECHA]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="452" y="4" width="110" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[COMPROBANTE]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="562" y="4" width="120" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[TOTAL (S/.)]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="682" y="4" width="100" height="14" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Center"><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[ESTADO]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="20">
+            <textField>
+                <reportElement x="2" y="2" width="55" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{nroVenta}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="57" y="2" width="220" height="16"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{clienteNombre} != null ? $F{clienteNombre} : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="277" y="2" width="75" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{clienteDni} != null ? $F{clienteDni} : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="352" y="2" width="100" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{fechaVenta} != null ? $F{fechaVenta}.toString() : ""]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="452" y="2" width="110" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{tipoComprobante} != null ? $F{tipoComprobante} : ""]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00">
+                <reportElement x="562" y="2" width="120" height="16"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="682" y="2" width="100" height="16"/>
+                <textElement textAlignment="Center"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{estado} != null ? $F{estado} : ""]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <summary>
+        <band height="30">
+            <rectangle>
+                <reportElement x="0" y="2" width="782" height="26" backcolor="#e8f5e9"/>
+            </rectangle>
+            <staticText>
+                <reportElement x="380" y="8" width="182" height="14"/>
+                <textElement textAlignment="Right"><font size="10" isBold="true"/></textElement>
+                <text><![CDATA[TOTAL GENERAL (S/.):]]></text>
+            </staticText>
+            <textField pattern="#,##0.00">
+                <reportElement x="562" y="8" width="120" height="14"/>
+                <textElement textAlignment="Right"><font size="10" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$V{totalGeneral}]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+
+</jasperReport>

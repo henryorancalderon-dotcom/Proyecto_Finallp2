@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva Venta - Farmacia SaludPlus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f4f8; font-family: 'Segoe UI', sans-serif; }
+        .navbar-custom { background-color: #1b6b3a; }
+        .card-header-custom { background-color: #1b6b3a; color: white; }
+        .form-label { font-weight: 600; font-size: 0.875rem; }
+        .btn-guardar { background-color: #1b6b3a; color: white; }
+        .btn-guardar:hover { background-color: #155230; color: white; }
+        #tabla-detalles thead th { background-color: #28a745; color: white; font-size: 0.82rem; text-transform: uppercase; }
+        .subtotal-celda { font-weight: 600; color: #1b6b3a; }
+        #total-general { font-size: 1.25rem; font-weight: 700; color: #1b6b3a; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark navbar-custom shadow-sm mb-4">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="/inicio">
+            <i class="bi bi-capsule-pill me-2"></i>Farmacia SaludPlus S.A.C.
+        </a>
+        <div class="d-flex gap-3 align-items-center">
+            <a href="/producto/listar" class="text-white text-decoration-none"><i class="bi bi-box-seam me-1"></i>Productos</a>
+            <a href="/cliente/listar"  class="text-white text-decoration-none"><i class="bi bi-people me-1"></i>Clientes</a>
+            <a href="/venta/listar"    class="text-white text-decoration-none"><i class="bi bi-cart3 me-1"></i>Ventas</a>
+            <a href="/reporte/menu" sec:authorize="hasRole('ADMIN')" class="text-white text-decoration-none"><i class="bi bi-file-earmark-pdf me-1"></i>Reportes</a>
+            <span class="text-white-50 small border-start ps-3" sec:authentication="name">usuario</span>
+            <span class="badge bg-warning text-dark" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+            <span class="badge bg-info text-dark" sec:authorize="hasRole('VENDEDOR')">VENDEDOR</span>
+            <form th:action="@{/logout}" method="post" class="mb-0">
+                <button type="submit" class="btn btn-sm btn-outline-light">
+                    <i class="bi bi-box-arrow-right me-1"></i>Salir
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container" style="max-width:950px;">
+
+    <div th:if="${mensajeExito}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${mensajeExito}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${mensajeError}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${mensajeError}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header card-header-custom py-3">
+            <h5 class="mb-0"><i class="bi bi-cart-plus me-2"></i>Nueva Venta</h5>
+        </div>
+        <div class="card-body p-4">
+
+            <form th:action="@{/venta/registrar}" method="post" id="formVenta">
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-7">
+                        <label class="form-label">Cliente *</label>
+                        <div class="input-group">
+                            <select name="idCliente" class="form-select" required>
+                                <option value="">-- Seleccionar cliente --</option>
+                                <option th:each="c : ${clientes}"
+                                        th:value="${c.idCliente}"
+                                        th:text="${c.nombreCompleto} + ' - DNI: ' + ${c.dni}">
+                                </option>
+                            </select>
+                            <a href="/cliente/nuevo" target="_blank"
+                               class="btn btn-outline-success" title="Nuevo Cliente">
+                                <i class="bi bi-person-plus-fill"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Tipo de Comprobante *</label>
+                        <select name="tipoComprobante" class="form-select" required>
+                            <option value="Boleta">Boleta</option>
+                            <option value="Factura">Factura</option>
+                            <option value="Ticket">Ticket</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-success mb-3">
+                    <i class="bi bi-list-check me-2"></i>Detalle de Productos
+                </h6>
+
+                <div id="alerta-productos" class="alert alert-warning d-none">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Cargando productos...
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered align-middle mb-0" id="tabla-detalles">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Producto</th>
+                                <th style="width:110px;">Precio (S/.)</th>
+                                <th style="width:110px;">Cantidad</th>
+                                <th style="width:120px;">Subtotal (S/.)</th>
+                                <th style="width:55px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-detalles"></tbody>
+                    </table>
+                </div>
+
+                <button type="button" class="btn btn-outline-success btn-sm mb-4"
+                        id="btnAgregar" onclick="agregarFila()" disabled>
+                    <i class="bi bi-plus-lg me-1"></i>Agregar Producto
+                </button>
+
+                <div class="d-flex justify-content-end align-items-center gap-3 mb-4 border-top pt-3">
+                    <span class="text-muted fw-semibold fs-5">TOTAL:</span>
+                    <span id="total-general">S/. 0.00</span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-guardar px-4"
+                            onclick="return validarFormulario()">
+                        <i class="bi bi-save me-2"></i>Registrar Venta
+                    </button>
+                    <a href="/venta/listar" class="btn btn-secondary px-4">
+                        <i class="bi bi-arrow-left me-2"></i>Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    var productosData = [];
+
+    async function cargarProductos() {
+        try {
+            var resp = await fetch('/api/productos');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            productosData = await resp.json();
+
+            if (productosData.length === 0) {
+                document.getElementById('alerta-productos').textContent =
+                    'No hay productos con stock disponible.';
+                document.getElementById('alerta-productos').classList.remove('d-none');
+                return;
+            }
+
+            document.getElementById('btnAgregar').disabled = false;
+            document.getElementById('alerta-productos').classList.add('d-none');
+            agregarFila();
+        } catch (err) {
+            var alerta = document.getElementById('alerta-productos');
+            alerta.textContent = 'Error al cargar productos: ' + err.message;
+            alerta.classList.remove('d-none');
+        }
+    }
+
+    function construirOpcionesProducto() {
+        var html = '<option value="">-- Seleccionar producto --</option>';
+        for (var i = 0; i < productosData.length; i++) {
+            var p = productosData[i];
+            html += '<option value="' + p.idProducto + '"'
+                  + ' data-precio="' + p.precioUnitario + '"'
+                  + ' data-stock="'  + p.stock          + '">'
+                  + p.nombreProducto + ' | Stock: ' + p.stock
+                  + '</option>';
+        }
+        return html;
+    }
+
+    function agregarFila() {
+        var tbody = document.getElementById('cuerpo-detalles');
+        var tr    = document.createElement('tr');
+        tr.innerHTML =
+            '<td>'
+          +   '<select name="idProductos" class="form-select form-select-sm sel-producto"'
+          +           ' required onchange="actualizarFilaPorSeleccion(this)">'
+          +     construirOpcionesProducto()
+          +   '</select>'
+          + '</td>'
+          + '<td class="text-center precio-celda fw-semibold">0.00</td>'
+          + '<td>'
+          +   '<input type="number" name="cantidades"'
+          +          ' class="form-control form-control-sm cant-input"'
+          +          ' value="1" min="1" max="9999" step="1" required'
+          +          ' inputmode="numeric"'
+          +          ' onkeydown="bloquearTeclasNoEnteras(event)"'
+          +          ' oninput="sanearEntero(this); actualizarSubtotal(this);">'
+          + '</td>'
+          + '<td class="text-center subtotal-celda">0.00</td>'
+          + '<td class="text-center">'
+          +   '<button type="button" class="btn btn-danger btn-sm"'
+          +           ' onclick="eliminarFila(this)">'
+          +     '<i class="bi bi-trash-fill"></i>'
+          +   '</button>'
+          + '</td>';
+        tbody.appendChild(tr);
+    }
+
+    function bloquearTeclasNoEnteras(event) {
+        var teclasPermitidas = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Home', 'End'];
+        if (teclasPermitidas.indexOf(event.key) !== -1) return;
+        if (event.ctrlKey || event.metaKey) return;
+        if (!/^[0-9]$/.test(event.key)) {
+            event.preventDefault();
+        }
+    }
+
+    function sanearEntero(input) {
+        var limpio = input.value.replace(/[^0-9]/g, '');
+        if (limpio === '') limpio = '1';
+        var valor = parseInt(limpio, 10);
+        if (valor < 1) valor = 1;
+        if (valor > 9999) valor = 9999;
+        var fila = input.closest('tr');
+        var stockMax = parseInt(fila.querySelector('.sel-producto').selectedOptions[0]
+            ? fila.querySelector('.sel-producto').selectedOptions[0].getAttribute('data-stock') || '0'
+            : '0', 10);
+        if (stockMax > 0 && valor > stockMax) valor = stockMax;
+        input.value = valor;
+    }
+
+    function actualizarFilaPorSeleccion(sel) {
+        var opt    = sel.options[sel.selectedIndex];
+        var precio = parseFloat(opt.getAttribute('data-precio') || '0');
+        var stock  = parseInt(opt.getAttribute('data-stock') || '0', 10);
+        var fila   = sel.closest('tr');
+        var inputCant = fila.querySelector('.cant-input');
+        inputCant.setAttribute('max', stock > 0 ? stock : 1);
+        var cant   = parseInt(inputCant.value) || 1;
+        if (stock > 0 && cant > stock) {
+            cant = stock;
+            inputCant.value = cant;
+        }
+        fila.querySelector('.precio-celda').textContent   = precio.toFixed(2);
+        fila.querySelector('.subtotal-celda').textContent = (precio * cant).toFixed(2);
+        recalcularTotal();
+    }
+
+    function actualizarSubtotal(input) {
+        var fila   = input.closest('tr');
+        var precio = parseFloat(fila.querySelector('.precio-celda').textContent) || 0;
+        var cant   = parseInt(input.value) || 0;
+        fila.querySelector('.subtotal-celda').textContent = (precio * cant).toFixed(2);
+        recalcularTotal();
+    }
+
+    function eliminarFila(btn) {
+        btn.closest('tr').remove();
+        recalcularTotal();
+    }
+
+    function recalcularTotal() {
+        var total = 0;
+        var celdas = document.querySelectorAll('.subtotal-celda');
+        for (var i = 0; i < celdas.length; i++) {
+            total += parseFloat(celdas[i].textContent) || 0;
+        }
+        document.getElementById('total-general').textContent = 'S/. ' + total.toFixed(2);
+    }
+
+    function validarFormulario() {
+        var selectCliente = document.querySelector('select[name="idCliente"]');
+        if (!selectCliente.value) {
+            alert('Seleccione un cliente.');
+            return false;
+        }
+
+        var filas = document.querySelectorAll('#cuerpo-detalles tr');
+        if (filas.length === 0) {
+            alert('Debe agregar al menos un producto a la venta.');
+            return false;
+        }
+
+        var valido = true;
+        var idsUsados = [];
+
+        filas.forEach(function(fila) {
+            var sel  = fila.querySelector('.sel-producto');
+            var cant = fila.querySelector('.cant-input');
+
+            if (!sel.value) {
+                alert('Seleccione un producto en cada fila.');
+                valido = false;
+                return;
+            }
+
+            if (idsUsados.indexOf(sel.value) !== -1) {
+                alert('No puede agregar el mismo producto en varias filas. Edite la cantidad en la fila existente.');
+                valido = false;
+                return;
+            }
+            idsUsados.push(sel.value);
+
+            var cantidadNum = parseInt(cant.value, 10);
+            if (isNaN(cantidadNum) || cantidadNum < 1) {
+                alert('La cantidad debe ser un número entero mayor a 0.');
+                valido = false;
+                return;
+            }
+
+            var stockMax = parseInt(sel.selectedOptions[0].getAttribute('data-stock') || '0', 10);
+            if (stockMax > 0 && cantidadNum > stockMax) {
+                alert('La cantidad ingresada supera el stock disponible (' + stockMax + ').');
+                valido = false;
+            }
+        });
+
+        return valido;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarProductos();
+    });
+</script>
+</body>
+</html>
